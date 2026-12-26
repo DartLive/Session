@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cricket Fléchettes</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{background:#0c1a15;color:#f4f7f2;font-family:'Barlow Condensed',sans-serif;touch-action:manipulation}
+.b{background:#1d3329;border-radius:.6rem;font-weight:800;padding:.7rem;font-size:1.3rem}
+.b:active{transform:scale(.95)} .b:disabled{opacity:.3}
+.go{background:#f2b705;color:#0c1a15}
+.in{background:#1d3329;border-radius:.6rem;padding:.7rem;width:100%;font-size:1.3rem}
+.on{background:#f2b705;color:#0c1a15;transition:background .5s}
+.pop{animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(2.2);filter:drop-shadow(0 0 20px #f2b705)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="app" class="h-[100dvh] flex flex-col overflow-hidden"></div>
+
+<script>
+/* ============================================================
+   COLLE ICI TA CONFIGURATION FIREBASE
+   (Console Firebase > Paramètres du projet > Tes applications)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "COLLE_TA_CLE",
+  authDomain: "TON-PROJET.firebaseapp.com",
+  databaseURL: "https://TON-PROJET-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "TON-PROJET",
+  appId: "COLLE_TON_APP_ID"
+};
+/* ============================================================ */
+
+const T = [20,19,18,17,16,15,'Bull'];
+const $ = id => document.getElementById(id);
+const app = $('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const put = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+let S, role, code = null, ref = null, hist = [], mult = 1, prev = null, lastEv = null;
+let muted = !!get('cricket_muted'), audio;
+
+const fresh = () => ({mode:null, view:'match', players:[], cur:0, left:3, round:1, limit:15, winner:null, log:[], tour:null, ev:{id:0,t:''}});
+
+/* ---------- Son (Web Audio) ---------- */
+function unlock(){ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); }
+document.addEventListener('pointerdown', unlock);
+function sound(type){
+  if (muted || !audio) return;
+  const notes = {click:[880], close:[520,780,1040], win:[523,659,784,1047,784,1047]}[type] || [];
+  notes.forEach((f,i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i*.13;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.26);
+  });
+}
+function toggleMute(){ muted = !muted; put('cricket_muted',muted); unlock(); render(); }
+
+let tvReady = false;   // le 1er appui sur la TV active le son sans le couper
+function tvSound(){ if (!tvReady){ tvReady = true; muted = false; unlock(); sound('click'); render(); } else toggleMute(); }
+
+/* ---------- Firebase ---------- */
+async function connect(){
+  if (firebaseConfig.apiKey.startsWith('COLLE')) throw new Error('Colle d’abord tes clés Firebase dans le fichier.');
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  return firebase.database();
+}
+async function createSession(){
+  try {
+    const db = await connect();
+    const user = (await firebase.auth().signInAnonymously()).user;
+    let c, tries = 0;
+    do { c = String(Math.floor(1000+Math.random()*9000)); }
+    while ((await db.ref('sessions/'+c).once('value')).exists() && ++tries < 30);
+    S = fresh(); hist = []; code = c; ref = db.ref('sessions/'+c); role = 'admin';
+    await ref.set({owner:user.uid, state:JSON.stringify(S)});
+    put('cricket_admin',c); put('cricket_hist',[]); render();
+  } catch(e){ alert(e.message); }
+}
+async function resumeSession(){
+  try {
+    const db = await connect();
+    await firebase.auth().signInAnonymously();
+    code = get('cricket_admin'); ref = db.ref('sessions/'+code);
+    const v = (await ref.once('value')).val();
+    if (!v) throw new Error('Session introuvable.');
+    S = {...fresh(), ...JSON.parse(v.state)}; hist = get('cricket_hist')||[]; role = 'admin'; render();
+  } catch(e){ code = ref = null; alert(e.message); }
+}
+async function watch(c){
+  if (!/^\d{4}$/.test(c)) return alert('Le code contient 4 chiffres.');
+  try {
+    const db = await connect();
+    code = c; role = 'tv'; S = fresh(); render();
+    db.ref('sessions/'+c+'/state').on('value', snap => {
+      if (!snap.exists()){ app.innerHTML = `<p class="m-auto text-5xl">Session ${c} introuvable</p>`; return; }
+      S = {...fresh(), ...JSON.parse(snap.val())};
+      render();
+      if (lastEv !== null && S.ev.id !== lastEv) sound(S.ev.t);
+      lastEv = S.ev.id;
+    }, e => alert(e.message));
+  } catch(e){ alert(e.message); }
+}
+function save(){
+  put('cricket_hist',hist);
+  if (ref) ref.child('state').set(JSON.stringify(S)).catch(e => alert('Synchro impossible : '+e.message));
+  else put('cricket_local',S);
+}
+
+/* ---------- Règles ---------- */
+const closed = p => p.m.filter(x => x===3).length;
+const total = p => p.m.reduce((a,b) => a+b, 0);
+const player = name => ({name, m:[0,0,0,0,0,0,0], d:0});
+
+function startMatch(names){
+  Object.assign(S, {players:names.map(player), cur:0, left:3, round:1, winner:null, log:[], view:'match', record:null});
+  S.limit = S.base;
+}
+function start(){
+  const mode = $('mode').value;
+  let names = $('names').value.split('\n').map(s => s.trim().slice(0,14)).filter(Boolean);
+  if (mode==='solo') names = [names[0]||'Joueur'];
+  if (mode==='duel'){ names = names.slice(0,2); while (names.length<2) names.push('Joueur '+(names.length+1)); }
+  if (mode==='tour' && (names.length<2 || names.length>20)) return alert('Entre 2 et 20 noms, un par ligne.');
+  S.mode = mode; S.base = +$('limit').value; S.tour = null; hist = [];
+  if (mode==='tour'){ buildTour(names); nextMatch(); }
+  else startMatch(names);
+  commit('');
+}
+/* Têtes de série : les BYE tombent toujours face à un vrai joueur */
+function buildTour(names){
+  for (let i=names.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [names[i],names[j]]=[names[j],names[i]]; }
+  let order = [1];
+  while (order.length < names.length){ const n = order.length*2+1; order = order.flatMap(s => [s,n-s]); }
+  const rounds = [];
+  for (let n=order.length/2; n>=1; n/=2) rounds.push(Array.from({length:n}, () => ({a:null,b:null,w:null})));
+  S.tour = {names, rounds, r:0, i:0};
+  rounds[0].forEach((m,i) => {
+    m.a = order[2*i]<=names.length ? order[2*i]-1 : -1;   // -1 = BYE
+    m.b = order[2*i+1]<=names.length ? order[2*i+1]-1 : -1;
+    if (m.a<0 || m.b<0) advance(0,i, m.a<0 ? m.b : m.a);
+  });
+}
+function advance(r,i,w){
+  S.tour.rounds[r][i].w = w;
+  const next = S.tour.rounds[r+1];
+  if (next) next[i>>1][i%2 ? 'b':'a'] = w;
+}
+function nextMatch(){
+  const t = S.tour;
+  for (let r=0;r<t.rounds.length;r++) for (let i=0;i<t.rounds[r].length;i++){
+    const m = t.rounds[r][i];
+    if (m.w===null && m.a!==null && m.b!==null){
+      t.r=r; t.i=i; startMatch([t.names[m.a], t.names[m.b]]); return;
+    }
+  }
+}
+function win(w){   // w = index du joueur, -1 = égalité
+  S.winner = w;
+  if (S.mode==='tour'){ const m = S.tour.rounds[S.tour.r][S.tour.i]; advance(S.tour.r, S.tour.i, w===0 ? m.a : m.b); }
+  if (S.mode==='solo'){
+    const best = get('cricket_record'), d = S.players[0].d;
+    if (!best || d<best.d){ S.record = {old:best}; put('cricket_record',{d, turns:S.round, name:S.players[0].name}); }
+  }
+}
+function endTurn(){
+  S.left = 3;
+  S.cur = (S.cur+1) % S.players.length;
+  if (S.cur!==0) return;
+  S.round++;
+  if (S.mode==='solo' || S.round<=S.limit) return;
+  const [a,b] = S.players;
+  const diff = closed(a)-closed(b) || total(a)-total(b);
+  if (diff) win(diff>0 ? 0 : 1);
+  else if (S.mode==='tour') S.limit++;   // mort subite : un tour de plus
+  else win(-1);
+  if (S.winner!==null) S.round = S.limit;
+}
+function remember(){ hist.push(JSON.stringify(S)); if (hist.length>150) hist.shift(); }
+function commit(type){ S.ev = {id:Date.now(), t:type}; save(); render(); sound(type); }
+
+function hit(target){   // target : 0 à 6, ou -1 pour manqué
+  if (S.winner!==null) return;
+  remember();
+  const p = S.players[S.cur], n = target===6 ? Math.min(mult,2) : mult;
+  let type = 'click';
+  p.d++; S.left--;
+  if (target>=0){
+    const before = p.m[target];
+    p.m[target] = Math.min(3, before+n);
+    if (before<3 && p.m[target]===3) type = 'close';
+  }
+  S.log = [`${p.name} : ${target<0 ? 'Manqué' : (n>1?n+'× ':'')+T[target]}`, ...S.log].slice(0,6);
+  mult = 1;
+  if (closed(p)===7){ win(S.cur); type = 'win'; }
+  else if (S.left===0){ endTurn(); if (S.winner!==null) type = 'win'; }
+  commit(type);
+}
+function skip(){
+  if (S.winner!==null) return;
+  remember();
+  S.players[S.cur].d += S.left;   // les fléchettes non saisies comptent comme manquées
+  endTurn(); mult = 1;
+  commit(S.winner!==null ? 'win' : 'click');
+}
+function undo(){
+  if (!hist.length) return;
+  if (S.record) put('cricket_record', S.record.old);
+  const view = S.view;
+  S = JSON.parse(hist.pop()); S.view = view; mult = 1;
+  commit('');
+}
+
+/* ---------- Affichage ---------- */
+function symbol(n, anim){
+  const shape = ['', '<path d="M10 34 34 10"/>', '<path d="M10 10 34 34M34 10 10 34"/>', '<circle cx="22" cy="22" r="14"/>'][n];
+  return `<svg viewBox="0 0 44 44" class="h-full max-w-full ${anim?'pop':''}" fill="none" stroke="${n===3?'#3ddc84':'#f4f7f2'}" stroke-width="5" stroke-linecap="round" role="img" aria-label="${n} touches">${shape}</svg>`;
+}
+function board(tv){
+  const P = S.players, solo = P.length===1;
+  const cols = solo ? 'grid-cols-[1fr_2fr]' : 'grid-cols-[1fr_.6fr_1fr]';
+  const big = tv ? 'text-[5.5vmin]' : 'text-xl';
+  const head = (p,i) => `<div class="rounded-lg p-1 text-center min-w-0 ${i===S.cur && S.winner===null ? 'on':''}">
+    <div class="${big} font-extrabold truncate">${esc(p.name)}</div>
+    <div class="${tv?'text-[3vmin]':'text-sm'}">${closed(p)}/7 fermées, ${p.d} fléchettes</div>
+    <div class="${big} leading-none" aria-label="Fléchettes restantes">${i===S.cur ? '●'.repeat(S.left)+'○'.repeat(3-S.left) : '&nbsp;'}</div></div>`;
+  const cell = (j,i) => `<div class="min-h-0 flex justify-center">${symbol(P[j].m[i], prev && prev.names===P.map(p=>p.name).join() && prev.m[j][i]<3 && P[j].m[i]===3)}</div>`;
+  const label = t => `<div class="flex items-center justify-center font-extrabold leading-none bg-[#1d3329] ${tv?'text-[7vmin]':'text-2xl'}">${t}</div>`;
+  const mid = `<div class="self-center text-center ${tv?'text-[4vmin]':'text-base'}">Tour ${S.round}${solo?'':' / '+S.limit}</div>`;
+  const rows = T.map((t,i) => solo ? label(t)+cell(0,i) : cell(0,i)+label(t)+cell(1,i)).join('');
+  const w = S.winner;
+  const banner = w===null ? '' : `<div class="pop on rounded-lg text-center p-2 ${big} font-extrabold">${
+    w<0 ? 'Égalité' : esc(P[w].name)+(solo ? ` : terminé en ${P[0].d} fléchettes` : ' gagne')}${S.record?' (nouveau record)':''}</div>`;
+  const best = solo && get('cricket_record');
+  return `<div class="grid ${cols} gap-2">${solo ? mid+head(P[0],0) : head(P[0],0)+mid+head(P[1],1)}</div>
+    ${banner}${best && !tv ? `<div class="text-center">Record : ${best.d} fléchettes</div>`:''}
+    <div class="flex-1 min-h-0 grid ${cols} grid-rows-[repeat(7,minmax(0,1fr))] gap-1">${rows}</div>`;
+}
+function tree(){
+  const t = S.tour, name = v => v===null ? '?' : v<0 ? 'BYE' : esc(t.names[v]);
+  const size = t.rounds[0].length>8 ? 'text-[1.7vh]' : 'text-[2.6vmin]';
+  return `<div class="flex-1 min-h-0 flex gap-2 ${size}">${t.rounds.map((round,r) =>
+    `<div class="flex-1 min-w-0 flex flex-col justify-around">${round.map((m,i) =>
+      `<div class="rounded bg-[#1d3329] border-2 ${r===t.r && i===t.i && S.winner===null ? 'border-[#f2b705]':'border-transparent'}">${[m.a,m.b].map(v =>
+        `<div class="px-2 truncate leading-tight ${m.w!==null && m.w===v ? 'text-[#3ddc84] font-extrabold':''}">${name(v)}</div>`).join('')}</div>`
+    ).join('')}</div>`).join('')}</div>`;
+}
+const champion = () => S.tour && S.tour.rounds.at(-1)[0].w;
+
+function render(){
+  if (!role) return home();
+  if (role==='tv') app.innerHTML = tv();
+  else app.innerHTML = S.mode ? admin() : setup();
+  prev = {names:S.players.map(p=>p.name).join(), m:S.players.map(p=>[...p.m])};
+  if ($('qr') && typeof QRCode!=='undefined')
+    new QRCode($('qr'), {text:location.origin+location.pathname+'?session='+code, width:140, height:140});
+}
+function home(){
+  const old = get('cricket_admin'), local = get('cricket_local');
+  app.innerHTML = `<div class="m-auto w-full max-w-sm p-4 flex flex-col gap-3 overflow-auto">
+    <h1 class="text-5xl font-extrabold text-center mb-2">Cricket Fléchettes</h1>
+    <button class="b go" onclick="createSession()">Créer une session (téléphone)</button>
+    ${old ? `<button class="b" onclick="resumeSession()">Reprendre la session ${esc(old)}</button>`:''}
+    <input id="join" class="in text-center mt-4" inputmode="numeric" maxlength="4" placeholder="Code à 4 chiffres">
+    <button class="b" onclick="watch($('join').value)">Afficher sur la TV</button>
+    <button class="b mt-4" onclick="local()">Jouer hors ligne</button>
+    ${local && local.mode ? '<button class="b" onclick="local(true)">Reprendre la partie locale</button>':''}</div>`;
+}
+function local(resume){
+  role = 'admin'; S = resume ? get('cricket_local') : fresh(); hist = resume ? get('cricket_hist')||[] : []; render();
+}
+const qrBlock = () => code ? `<div class="text-center text-2xl">Code de la TV : <b class="text-4xl">${code}</b><div id="qr" class="mx-auto mt-2 w-fit bg-white p-2"></div></div>` : '';
+function setup(){
+  return `<div class="m-auto w-full max-w-sm p-4 flex flex-col gap-3 overflow-auto max-h-full">
+    ${qrBlock()}
+    <select id="mode" class="in"><option value="duel">1 contre 1</option><option value="solo">Solo</option><option value="tour">Tournoi (2 à 20)</option></select>
+    <textarea id="names" class="in shrink-0" rows="5" placeholder="Un nom par ligne"></textarea>
+    <label>Limite de tours (1v1 et tournoi)
+      <select id="limit" class="in">${[10,15,20,25].map(n=>`<option ${n===15?'selected':''}>${n}</option>`).join('')}</select></label>
+    <button class="b go" onclick="start()">Lancer la partie</button>
+    <button class="b" onclick="location.href=location.pathname">Retour</button></div>`;
+}
+function admin(){
+  const over = S.winner!==null, more = S.mode==='tour' && champion()===null;
+  const key = (label,i) => `<button class="b !text-2xl ${i<0?'col-span-1 !bg-[#8f2528]':''}" ${over || (i===6 && mult===3)?'disabled':''} onclick="hit(${i})">${label}</button>`;
+  return `<div class="flex-1 min-h-0 flex flex-col gap-1 p-2 w-full max-w-md mx-auto" style="padding-bottom:max(.5rem,env(safe-area-inset-bottom))">
+    <div class="flex gap-1 items-center">
+      <button class="b !py-1" aria-label="Accueil" onclick="location.href=location.pathname">⌂</button>
+      <span class="flex-1 text-center text-xl">${code?'Code '+code:'Hors ligne'}</span>
+      <button class="b !py-1" onclick="toggleMute()">${muted?'Muet':'Son'}</button>
+      <button class="b !py-1" onclick="newGame()">Nouvelle</button></div>
+    ${code && S.mode==='tour' ? `<button class="b !py-1" onclick="S.view=S.view==='tree'?'match':'tree';commit('')">Basculer la TV : ${S.view==='tree'?'Arbre':'Match'}</button>`:''}
+    ${board(false)}
+    ${over && more ? '<button class="b go" onclick="remember();nextMatch();commit(\'\')">Match suivant</button>':''}
+    ${over && S.mode==='tour' && !more ? `<div class="b go text-center">Champion : ${esc(S.tour.names[champion()])}</div>`:''}
+    <div class="truncate text-sm opacity-80 h-5">${S.log.map(esc).join(' | ')}</div>
+    <div class="grid grid-cols-3 gap-1">${[1,2,3].map(n=>`<button class="b !py-1 ${mult===n?'go':''}" onclick="mult=${n};render()">×${n}</button>`).join('')}</div>
+    <div class="grid grid-cols-4 gap-1">${T.map(key).join('')}${key('Manqué',-1)}</div>
+    <div class="grid grid-cols-2 gap-1">
+      <button class="b" ${hist.length?'':'disabled'} onclick="undo()">Annuler</button>
+      <button class="b" ${over?'disabled':''} onclick="skip()">Fin du tour</button></div></div>`;
+}
+function newGame(){
+  if (!confirm('Abandonner la partie en cours ?')) return;
+  S = fresh(); hist = []; commit('');
+}
+function tv(){
+  let body;
+  if (!S.mode) body = `<div class="m-auto text-center text-[6vmin]">En attente de la partie…${qrBlock()}</div>`;
+  else if (S.mode==='tour' && S.view==='tree') body = tree();
+  else body = board(true);
+  return `<div class="m-auto flex flex-col gap-2 p-[2vmin]" style="width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)">
+    <div class="flex justify-between items-center text-[2.5vmin] opacity-70">
+      <span>Code ${code}</span><button onclick="tvSound()">Son : ${!tvReady?'toucher pour activer':muted?'coupé':'activé'}</button></div>
+    ${body}</div>`;
+}
+
+const param = new URLSearchParams(location.search).get('session');
+if (param) watch(param); else home();
+</script>
+</body>
+</html>
