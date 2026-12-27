@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dartlive — Cricket</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22552%20154%20304%20304%22%3E%3Crect%20x%3D%22552%22%20y%3D%22154%22%20width%3D%22304%22%20height%3D%22304%22%20rx%3D%2260%22%20fill%3D%22%230b1120%22/%3E%3Cpath%20fill%3D%22%2300adee%22%20fill-rule%3D%22evenodd%22%20d%3D%22M569%20172H705C788%20172%20838%20228%20838%20305S788%20439%20705%20439H569ZM628%20222V390H705C750%20390%20778%20355%20778%20305S750%20222%20705%20222Z%22/%3E%3Cpath%20fill%3D%22%2300adee%22%20stroke%3D%22%230b1120%22%20stroke-width%3D%2214%22%20paint-order%3D%22stroke%22%20d%3D%22M704%20248L734%20266V298L716%20322L712%20390L690%20442H676L697%20322L674%20298V266Z%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="./favicon.png">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -145,6 +145,17 @@ body{background:#0b1120;color:#f1f5f9;font-family:Inter,sans-serif;font-variant-
 .trophy{width:14cqmin;height:14cqmin;margin:auto}
 .trophy path{stroke-dasharray:1;animation:draw 1.6s .2s ease-out both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* Barre supérieure TV / PC */
+.tvbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1.8vmin,28px);flex-shrink:0;position:relative;z-index:35}
+.tvlogo{height:clamp(32px,6.5vmin,100px);width:auto;border-radius:.8vmin}
+.tvbar h1{font-size:clamp(14px,2.8vmin,42px);line-height:1.25}
+.tvbar p{font-size:clamp(11px,1.8vmin,28px);line-height:1.25}
+.tvbadges{display:flex;gap:clamp(6px,1vmin,16px)}
+.tvbadges .pill{height:auto;padding:.65em 1em;font-size:clamp(11px,1.8vmin,26px);cursor:default}
+.tvbadges button.pill{cursor:pointer}
+.tvbadges button.pill:hover,.tvbadges button.pill:focus-visible{border-color:#38bdf8}
+.dot{width:.6em;height:.6em;border-radius:50%;background:#475569}.on-dot{background:#38bdf8}
+@media(max-width:620px){.tvbar{grid-template-columns:auto minmax(0,1fr)}.tvbadges{grid-column:1/-1;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -176,8 +187,7 @@ for (const k of ['admin','local','hist','muted','record9']){
 }
 /* ---------- Identité Dartlive ---------- */
 const LOGO = './logo.png';   // image du logo, à placer à côté de ce fichier
-const mark = cls => `<svg viewBox="569 172 270 270" class="${cls} shrink-0" aria-hidden="true"><path fill="#00adee" fill-rule="evenodd" d="M569 172H705C788 172 838 228 838 305S788 439 705 439H569ZM628 222V390H705C750 390 778 355 778 305S750 222 705 222Z"/><path fill="#00adee" stroke="#0b1120" stroke-width="14" paint-order="stroke" d="M704 248L734 266V298L716 322L712 390L690 442H676L697 322L674 298V266Z"/></svg>`;
-const wordmark = `<span class="font-extrabold tracking-wide">DART<span class="text-[#00adee]">LIVE</span></span>`;
+const logo = cls => `<img src="${LOGO}" alt="Dartlive" class="${cls} object-contain shrink-0">`;
 const T = [20,19,18,17,16,15,'D','T','Bull'];        // cibles à fermer
 const LABEL = [20,19,18,17,16,15,'Double','Triple','Bull'];
 const $ = id => document.getElementById(id);
@@ -272,7 +282,7 @@ function goHome(){
 }
 function ended(title){
   goHome();
-  app.innerHTML = `<div class="m-auto text-center flex flex-col gap-6 p-4"><div class="flex justify-center items-center gap-[1.5vmin] text-[4vmin] opacity-80">${mark('w-[6vmin] h-[6vmin]')}${wordmark}</div><h1 class="text-[7vmin] font-extrabold">${title}</h1>
+  app.innerHTML = `<div class="m-auto text-center flex flex-col gap-6 p-4">${logo('mx-auto h-[14vmin] w-auto rounded-xl')}<h1 class="text-[7vmin] font-extrabold">${title}</h1>
     <button class="b go" onclick="goHome()">Rejoindre une nouvelle session</button></div>`;
 }
 /* status "closed" pour prévenir la TV, puis suppression du nœud 10 s plus tard */
@@ -576,8 +586,7 @@ function home(){
   const old = get('dartlive_admin'), loc = get('dartlive_local');
   app.innerHTML = `<div class="m-auto w-full max-w-sm px-5 py-8 flex flex-col gap-9 overflow-auto">
     <header class="text-center"><h1>
-      <img src="${LOGO}" alt="Dartlive" class="mx-auto w-64 max-w-full" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-      <span hidden><span class="flex flex-col items-center gap-3 text-4xl">${mark('w-24 h-24')}${wordmark}</span></span></h1>
+      ${logo('mx-auto w-64 max-w-full h-auto rounded-2xl')}</h1>
       <p class="mt-2 text-sm text-slate-400">Cricket : saisie sur le téléphone, score en direct sur la TV</p></header>
     <div class="flex flex-col gap-2">
       <button class="b go !py-4" onclick="createSession()">Créer une session (téléphone)</button>
@@ -632,13 +641,13 @@ function tvControls(){
 }
 function admin(){
   const M = S.matches[sel], tour = S.mode==='tour', off = !M || M.winner!==null;
-  const key = i => `<button class="b !px-1 !py-2" ${off || (i===8 && mult===3) || ((i===6||i===7) && mult>1)?'disabled':''} onclick="hit(${i})">${i<0?'Manqué':LABEL[i]}</button>`;
-  const tool = (label,action,extra='') => `<button class="b !py-1 !px-3 !text-sm ${extra}" onclick="${action}">${label}</button>`;
+  const key = i => `<button class="b !px-1 !py-2 !text-sm" ${off || (i===8 && mult===3) || ((i===6||i===7) && mult>1)?'disabled':''} onclick="hit(${i})">${i<0?'Manqué':LABEL[i]}</button>`;
   return `<div class="flex-1 min-h-0 flex flex-col gap-2 p-3 w-full max-w-md mx-auto" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
-    <div class="flex gap-1 items-center">
-      ${tool('⌂','goHome()')}
-      <span class="flex-1 text-center text-sm opacity-60">${mark('inline w-5 h-5 mr-2 align-[-.3em]')}${code?'Code '+code:'Hors ligne'}</span>
-      ${tool(muted?'Muet':'Son','toggleMute()')}${tool('Nouvelle','newGame()')}${tool('Terminer','closeSession()','!text-[#fca5a5]')}</div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      ${logo('h-9 w-auto rounded-md')}
+      <span class="text-xs leading-tight text-slate-400 whitespace-nowrap">${code?`Code<br><b class="text-sm text-slate-100">${code}</b>`:'Hors<br>ligne'}</span>
+      <div class="ml-auto flex gap-1">${[['⌂','goHome()'],[muted?'Muet':'Son','toggleMute()'],['Nouvelle','newGame()'],['Terminer','closeSession()']].map(([l,f]) =>
+        `<button class="b !py-2 !px-2 !text-xs ${l==='Terminer'?'!text-[#fca5a5]':''}" onclick="${f}">${l}</button>`).join('')}</div></div>
     ${tour ? matchBar() : ''}
     ${tour && code ? tvControls() : ''}
     ${M ? `<div data-card="${M.id}" class="flex-1 min-h-0 flex flex-col gap-2">${board(M,false)}</div>` : '<p class="m-auto opacity-60">Touche un match pour le lancer.</p>'}
@@ -675,12 +684,12 @@ function tv(){
   const bar = tour ? `<div class="h-[.5vmin] rounded-full bg-[#1e293b] shrink-0 overflow-hidden"><div class="${holding()?'opacity-40':'drain'} h-full bg-[#64a8d8]" style="animation-duration:${slot()}ms;animation-delay:-${Date.now()-rot.start}ms"></div></div>` : '';
   if (holding()) sub = 'En attente de la fin des matchs';
   return `<div class="tv m-auto flex flex-col gap-[1.8vmin] p-[3vmin]" style="width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)">
-    <header class="flex items-center gap-[2vmin] shrink-0">
-      <span class="flex items-center gap-[1vmin] text-[2.4vmin] whitespace-nowrap">${mark('w-[3.4vmin] h-[3.4vmin]')}${wordmark}</span>
-      <h1 class="text-[3.2vmin] font-bold truncate">${title}</h1>
-      <span class="text-[2.2vmin] text-slate-400 truncate flex-1">${sub}</span>
-      <span class="pill"><span class="text-slate-400">Code</span><b class="tracking-widest">${code}</b></span>
-      <button class="pill" onclick="tvSound()"><i class="w-[1vmin] h-[1vmin] rounded-full ${tvReady && !muted?'bg-[#38bdf8]':'bg-slate-600'}"></i>${!tvReady?'Activer le son':muted?'Son coupé':'Son activé'}</button></header>
+    <header class="tvbar">
+      ${logo('tvlogo')}
+      <div class="min-w-0"><h1 class="truncate font-bold">${title}</h1><p class="truncate text-slate-400">${sub}</p></div>
+      <div class="tvbadges">
+        <span class="pill"><span class="text-slate-400">Code</span><b class="tracking-widest">${code}</b></span>
+        <button type="button" class="pill" onclick="tvSound()"><i class="dot ${tvReady && !muted?'on-dot':''}"></i>${!tvReady?'Activer le son':muted?'Son coupé':'Son activé'}</button></div></header>
     <main class="flex-1 min-h-0 flex flex-col ${anim}">${body}</main>
     ${bar}</div>`;
 }
