@@ -97,44 +97,56 @@ body{background:#0b1120;color:#f1f5f9;font-family:Inter,sans-serif;font-variant-
 .tree .line{min-height:1.9em}
 /* Cases vides : une ligne à peine visible */
 .tv .row{border-bottom-color:rgba(148,163,184,.04)}
-/* ----- Couches d'animation ----- */
-#fx,#win{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#fx{z-index:25} #win{z-index:30;display:flex;align-items:center;justify-content:center}
-.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:scene 2.6s both}
-.scene::before{content:"";position:absolute;inset:0;background:rgba(2,6,23,.6)} .scene.dim::before{background:rgba(0,0,0,.75)}
-@keyframes scene{0%,100%{opacity:0}8%,85%{opacity:1}}
-.scene>svg,.lock,.stamp,.scene h2{position:relative}
-.scene h2{font-size:7vmin;font-weight:800;text-align:center;animation:rise .5s .35s both}
-.scene h2 small{display:block;font-size:3vmin;font-weight:500;color:#7dd3fc}
-@keyframes rise{from{opacity:0;transform:translateY(5vmin) scale(.8)}}
-.pop3{width:42vmin;animation:squash .9s ease-out both}
+/* ----- Animations dans la carte (.mfx) ----- */
+.mfx{position:fixed;z-index:25;overflow:hidden;border-radius:1rem;pointer-events:none;container-type:size}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqmin;background:rgba(2,6,23,.72);animation:scene 2.6s both}
+.scene.long{animation-duration:7s}
+@keyframes scene{0%,100%{opacity:0}6%,90%{opacity:1}}
+.scene>svg,.lock,.stamp,.badge,.winbox,.scene h2,.scene em{position:relative}
+.scene h2{font-size:8cqmin;font-weight:800;text-align:center;animation:rise .5s .35s both}
+.scene em{font-style:normal;font-size:5cqmin;color:#7dd3fc}
+@keyframes rise{from{opacity:0;transform:translateY(5cqmin) scale(.8)}}
+.pop3{width:48cqmin;animation:squash .9s ease-out both}
 @keyframes squash{0%{transform:scale(0)}45%{transform:scale(1.25,.8)}65%{transform:scale(.88,1.14)}82%{transform:scale(1.05,.96)}}
-.rays,.wave,.p{position:absolute;left:50%;top:50%}
-.rays{width:110vmin;height:110vmin;margin:-55vmin;border-radius:50%;background:repeating-conic-gradient(rgba(56,189,248,.22) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(#000,transparent 70%);mask:radial-gradient(#000,transparent 70%);animation:spin 2.6s linear both}
+.rays,.wave,.p,.streak{position:absolute;left:50%;top:50%}
+.rays{width:110cqmin;height:110cqmin;margin:-55cqmin;border-radius:50%;background:repeating-conic-gradient(rgba(56,189,248,.22) 0 8deg,transparent 8deg 24deg);animation:spin 2.6s linear both}
 @keyframes spin{from{transform:scale(.2)}to{transform:scale(1.1) rotate(50deg)}}
-.wave{width:30vmin;height:30vmin;margin:-15vmin;border:.8vmin solid #22d3ee;border-radius:50%;opacity:0;animation:wave 1.2s ease-out}
+.wave{width:30cqmin;height:30cqmin;margin:-15cqmin;border:1cqmin solid #22d3ee;border-radius:50%;opacity:0;animation:wave 1.2s ease-out}
 @keyframes wave{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(3.6)}}
-.p{width:1.4vmin;height:1.4vmin;background:#7dd3fc;border-radius:2px;opacity:0;animation:spark3 1.3s ease-out}
+.p{width:2cqmin;height:2cqmin;background:#7dd3fc;opacity:0;animation:spark3 1.4s ease-out}
 @keyframes spark3{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(300deg)}}
-.lock{width:28vmin;height:28vmin;border-radius:50%;border:1.2vmin solid #22d3ee;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:7vmin;font-weight:800;overflow:hidden;animation:lock .6s ease-in both}
+.streak{width:18cqmin;height:1.2cqmin;background:#38bdf8;transform-origin:0 50%;opacity:0;animation:streak .9s ease-out}
+@keyframes streak{0%{opacity:1;transform:rotate(var(--a)) translateX(10cqmin) scaleX(.2)}100%{opacity:0;transform:rotate(var(--a)) translateX(60cqmin)}}
+.lock{min-width:34cqmin;height:34cqmin;border-radius:99px;padding:0 4cqmin;border:1.4cqmin solid #22d3ee;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:8cqmin;font-weight:800;overflow:hidden;animation:lock .6s ease-in both}
 @keyframes lock{0%{transform:scale(2.4) rotate(-90deg);opacity:0}90%{transform:scale(.92)}}
-.shine{position:absolute;top:0;bottom:0;width:30%;background:rgba(255,255,255,.6);opacity:0;animation:shine .7s .6s}
-@keyframes shine{0%{opacity:1;transform:translateX(-250%) skewX(-20deg)}100%{opacity:1;transform:translateX(250%) skewX(-20deg)}}
-.fly{animation:fly .8s ease-in both}
-@keyframes fly{from{transform:translateX(-120px)}to{transform:translateX(620px)}}
-.stamp{font-size:11vmin;font-weight:800;line-height:1;color:#e2e8f0;border:.8vmin solid;border-radius:2vmin;padding:1vmin 3vmin;animation:stamp 1.1s .8s both}
+.badge{overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:4cqmin 7cqmin;border-radius:3cqmin;background:#2563eb;font-size:8cqmin;animation:squash .9s both}
+.badge span{font-size:12cqmin;font-weight:800}
+.shine{position:absolute;top:0;bottom:0;left:0;width:30%;background:rgba(255,255,255,.55);opacity:0;animation:shine .8s .6s}
+@keyframes shine{0%{opacity:1;transform:translateX(-150%) skewX(-20deg)}100%{opacity:1;transform:translateX(450%) skewX(-20deg)}}
+.fly{animation:fly .9s ease-in both}
+@keyframes fly{from{transform:translateX(-140px)}to{transform:translateX(620px)}}
+.stamp{font-size:14cqmin;font-weight:800;line-height:1;border:1cqmin solid;border-radius:3cqmin;padding:1cqmin 4cqmin;animation:stamp 1.1s .6s both}
+.stamp.bounce{animation:squash .9s .3s both}
 @keyframes stamp{0%{opacity:0;transform:scale(3)}25%{opacity:1;transform:scale(1)}45%{transform:rotate(-12deg)}60%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}90%{transform:rotate(3deg)}}
-.quake{animation:quake .5s .8s}
-@keyframes quake{20%,60%{transform:translateX(-.8vmin)}40%,80%{transform:translateX(.8vmin)}}
-.mpbar{position:absolute;left:0;right:0;bottom:8%;text-align:center;padding:1.5vmin;font-size:3.5vmin;font-weight:800;background:rgba(37,99,235,.92);animation:scene 2.6s both}
+.gust{position:absolute;left:0;width:40%;height:.8cqmin;border-radius:9px;background:rgba(186,230,253,.6);transform:translateX(-100%);animation:gust .9s ease-in 2}
+@keyframes gust{to{transform:translateX(260cqw)}}
+.quake{animation:quake .5s .6s}
+@keyframes quake{20%,60%{transform:translateX(-1vmin)}40%,80%{transform:translateX(1vmin)}}
+.rain{position:absolute;top:-4cqh;width:1.6cqmin;height:3cqmin;animation:rain 2.4s linear 2 both}
+@keyframes rain{to{transform:translateY(110cqh) rotate(360deg)}}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.winbox{max-width:86%;text-align:center;padding:3cqmin 5cqmin;border-radius:4cqmin;background:#0f172a;border:1px solid rgba(56,189,248,.6);animation:squash .9s both}
+.winbox small{display:block;font-size:4cqmin;color:#94a3b8}
+.name{position:relative;font-size:10cqmin;font-weight:800;overflow-wrap:anywhere}
+.halo::before{content:"";position:absolute;inset:-4cqmin;background:radial-gradient(closest-side,rgba(56,189,248,.5),transparent);opacity:0;animation:halo 2s .5s ease-in forwards}
+@keyframes halo{to{opacity:1}}
 .mp{opacity:.35;position:absolute;inset:0;border-radius:inherit;border:2px solid #38bdf8;overflow:hidden;pointer-events:none;animation:breathe 1s ease-in-out infinite}
 .mp::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(56,189,248,.6),transparent);animation:trail 1.4s linear infinite}
 @keyframes trail{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-#win canvas+.card3{position:relative;width:min(60vw,48vmin);padding:2vmin 3vmin;text-align:center;border-radius:1.5rem;background:#0f172a;border:1px solid rgba(56,189,248,.6);animation:winner 7s ease both}
-.trophy{width:6vmin;height:6vmin;margin:auto}
+.trophy{width:14cqmin;height:14cqmin;margin:auto}
 .trophy path{stroke-dasharray:1;animation:draw 1.6s .2s ease-out both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){#win *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mfx *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -146,13 +158,11 @@ body{background:#0b1120;color:#f1f5f9;font-family:Inter,sans-serif;font-variant-
    (Console Firebase > Paramètres du projet > Tes applications)
    ============================================================ */
 const firebaseConfig = {
-  apiKey: "AIzaSyAcf2Dd1eSJ7-8gnmaat3D4C8cbIPDds0U",
-  authDomain: "dartlive-ff81f.firebaseapp.com",
-  databaseURL: "https://dartlive-ff81f-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "dartlive-ff81f",
-  storageBucket: "dartlive-ff81f.firebasestorage.app",
-  messagingSenderId: "909886729053",
-  appId: "1:909886729053:web:839b333ce0025647ae16b4"
+  apiKey: "COLLE_TA_CLE",
+  authDomain: "TON-PROJET.firebaseapp.com",
+  databaseURL: "https://TON-PROJET-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "TON-PROJET",
+  appId: "COLLE_TON_APP_ID"
 };
 /* ============================================================ */
 
@@ -230,12 +240,13 @@ async function watch(c){
     ref.on('value', snap => {
       const v = snap.val();
       if (!v || v.status==='closed') return ended(v || seen ? 'Session terminée' : 'Session introuvable');
-      seen = true; S = load(v); render();
+      seen = true; S = load(v);
       if (!Object.keys(S.matches).length) clearFx();
       for (const k in S.matches){
         const ev = S.matches[k].ev;
         if (lastEv && ev.id !== (lastEv[k]||0)) dispatch(S.matches[k]);
       }
+      render();
       lastEv = Object.fromEntries(Object.entries(S.matches).map(([k,m]) => [k,m.ev.id]));
     }, e => alert(e.message));
   } catch(e){ alert(e.message); }
@@ -407,7 +418,7 @@ function undo(){
   }
   if (M.record) put('cricket_record9', M.record.old);
   M = S.matches[sel] = JSON.parse(hist[sel].pop());
-  M.ev = {id:Date.now(), t:''}; mult = 1; clearFx(); save(sel); render();
+  M.ev = {id:Date.now(), t:''}; mult = 1; clearFx(sel); save(sel); render();
 }
 function force(view){ S.force = {view, id:Date.now()}; save(); render(); }
 
@@ -473,27 +484,52 @@ function board(M,tv){
 /* ---------- TV : rotation 60 s tableaux / 30 s arbre ---------- */
 const DURATION = {grid:60000, tree:30000};
 let lastView = '';   // le fondu ne joue que lorsque la vue change
+/* rot.ids : matchs affichés ; rot.won : heure de la dernière victoire */
 let rot = {phase:'grid', start:Date.now(), f:null, page:0};
-const shown = () => {   // matchs en cours, sinon les derniers terminés
-  const all = Object.values(S.matches), live = all.filter(m => m.winner===null);
+const isDone = id => S.matches[id].winner!==null;
+const pool = () => {   // matchs en cours, sinon les derniers terminés
+  const all = Object.keys(S.matches), live = all.filter(id => !isDone(id));
   return live.length ? live : all.slice(-4);
 };
-/* Plus de 4 matchs : la phase de 60 s est partagée entre les pages */
-const pages = () => Math.max(1, Math.ceil(shown().length/4));
-const pageNow = () => Math.min(pages()-1, Math.floor((Date.now()-rot.start) / (DURATION.grid/pages())));
+const pages = () => Math.max(1, Math.ceil(pool().length/4));
+const slot = () => rot.phase==='tree' ? DURATION.tree : DURATION.grid/pages();
+/* Lot bloqué : au moins un match fini et au moins un encore en cours */
+const holding = () => rot.phase==='grid' && !!rot.ids?.some(id => S.matches[id] && isDone(id)) && rot.ids.some(id => S.matches[id] && !isDone(id));
+/* Un lot qui contient un résultat est figé ; sinon il suit les matchs en cours */
+function batch(){
+  const ids = (rot.ids||[]).filter(id => S.matches[id]);
+  const stale = ids.every(isDone) && Date.now()-(rot.won||0)>20000 && pool().some(id => !isDone(id));
+  rot.ids = ids.some(isDone) && !stale ? ids : pool().slice(rot.page*4, rot.page*4+4);
+  return rot.ids;
+}
+/* Victoire : retour immédiat aux tableaux, avec au moins 20 s avant le prochain changement */
+function showWinner(id){
+  let ids = rot.phase==='grid' && rot.ids ? rot.ids.filter(x => S.matches[x]) : [];
+  if (!ids.includes(id)){
+    if (ids.length>=4) ids = ids.filter(x => boxes[x]).slice(-3);   // garde les célébrations en cours
+    ids.push(id);
+    for (const x of pool()) if (ids.length<4 && !ids.includes(x) && !isDone(x)) ids.push(x);
+  }
+  rot = {...rot, phase:'grid', ids, won:Date.now()};
+  rot.page = Math.min(rot.page, pages()-1);
+  rot.start = Date.now() - Math.max(0, slot()-20000);
+}
 setInterval(() => {
   if (role!=='tv' || S.mode!=='tour') return;
-  if (Date.now()-rot.start >= DURATION[rot.phase]){
-    rot = {...rot, phase: rot.phase==='grid' ? 'tree':'grid', start:Date.now(), page:0}; render();
-  } else if (rot.phase==='grid' && pageNow()!==rot.page){ rot.page = pageNow(); render(); }
+  // Aucun changement tant que le lot n'est pas fini ou qu'une célébration joue
+  if (holding() || (rot.phase==='grid' && rot.ids?.some(id => boxes[id]))) return;
+  if (Date.now()-rot.start < slot()) return;
+  if (rot.phase==='grid' && rot.page+1<pages()) rot = {...rot, page:rot.page+1, ids:null, start:Date.now()};
+  else rot = {...rot, phase: rot.phase==='grid' ? 'tree':'grid', page:0, ids:null, start:Date.now()};
+  render();
 }, 100);
 
 /* 1 match : plein écran, 2 : côte à côte, 3 ou 4 : grille 2x2 */
 function grid(){
-  const list = shown().slice(rot.page*4, rot.page*4+4);
+  const list = batch().map(id => S.matches[id]);
   if (!list.length) return tree();
   return `<div class="flex-1 min-h-0 grid gap-[2.2vmin]" style="grid-template-columns:repeat(${list.length>1?2:1},minmax(0,1fr));grid-template-rows:repeat(${list.length>2?2:1},minmax(0,1fr))">${list.map(M =>
-    `<div class="min-h-0 min-w-0 overflow-hidden rounded-2xl bg-[#0f172a] ring-1 ring-[#1e293b]" style="container-type:size">
+    `<div data-card="${M.id}" class="min-h-0 min-w-0 overflow-hidden rounded-2xl bg-[#0f172a] ring-1 ring-[#1e293b]" style="container-type:size">
       <div class="h-full flex flex-col gap-[1cqmin] p-[2cqmin]">
         <div class="text-center opacity-60 text-[3cqmin] leading-none">${title(M.id)}</div><div class="flex-1 min-h-0">${board(M,true)}</div></div></div>`).join('')}</div>`;
 }
@@ -520,6 +556,7 @@ function render(){
   if ($('bar')) $('bar').scrollLeft = x;
   prev = {};
   for (const k in S.matches){ const P = S.matches[k].players; prev[k] = {names:P.map(p=>p.name).join(), m:P.map(p=>[...p.m]), c:S.matches[k].cur, r:S.matches[k].round, d:darts(S.matches[k]), w:S.matches[k].winner}; }
+  place(); setTimeout(place,750);
   if ($('qr') && typeof QRCode!=='undefined')
     new QRCode($('qr'), {text:location.origin+location.pathname+'?session='+code, width:140, height:140});
 }
@@ -590,7 +627,7 @@ function admin(){
       ${tool(muted?'Muet':'Son','toggleMute()')}${tool('Nouvelle','newGame()')}${tool('Terminer','closeSession()','!text-[#fca5a5]')}</div>
     ${tour ? matchBar() : ''}
     ${tour && code ? tvControls() : ''}
-    ${M ? board(M,false) : '<p class="m-auto opacity-60">Touche un match pour le lancer.</p>'}
+    ${M ? `<div data-card="${M.id}" class="flex-1 min-h-0 flex flex-col gap-2">${board(M,false)}</div>` : '<p class="m-auto opacity-60">Touche un match pour le lancer.</p>'}
     ${tour && champion()!==null ? `<div class="on rounded-xl p-2 text-center font-bold">Champion : ${esc(S.tour.names[champion()])}</div>`:''}
     <div class="truncate text-xs opacity-50 h-4 shrink-0">${M ? M.log.map(esc).join(', ') : ''}</div>
     <div class="grid grid-cols-3 gap-1">${[1,2,3].map(n=>`<button class="b !py-1 ${mult===n?'go':''}" onclick="mult=${n};render()">×${n}</button>`).join('')}</div>
@@ -615,13 +652,14 @@ function tv(){
     if (pages()>1) sub = `Groupe ${rot.page+1} sur ${pages()}`;
   } else {
     title = S.mode==='solo' ? 'Partie solo' : 'Match en cours';
-    body = S.matches.m0 ? `<div class="flex-1 min-h-0" style="container-type:size">${board(S.matches.m0,true)}</div>` : '';
+    body = S.matches.m0 ? `<div class="flex-1 min-h-0" data-card="m0" style="container-type:size">${board(S.matches.m0,true)}</div>` : '';
   }
   if (champion()!==null) sub = 'Champion : '+esc(S.tour.names[champion()]) + (S.tour.third && S.tour.third.w!==null ? ', 3e : '+esc(S.tour.names[S.tour.third.w]) : '');
   const view = `${S.mode} ${isTree} ${rot.page}`, anim = view!==lastView ? 'enter' : '';
   lastView = view;
   // Délai négatif : la barre reprend au bon endroit après chaque rafraîchissement
-  const bar = tour ? `<div class="h-[.5vmin] rounded-full bg-[#1e293b] shrink-0 overflow-hidden"><div class="drain h-full bg-[#64a8d8]" style="animation-duration:${DURATION[rot.phase]}ms;animation-delay:-${Date.now()-rot.start}ms"></div></div>` : '';
+  const bar = tour ? `<div class="h-[.5vmin] rounded-full bg-[#1e293b] shrink-0 overflow-hidden"><div class="${holding()?'opacity-40':'drain'} h-full bg-[#64a8d8]" style="animation-duration:${slot()}ms;animation-delay:-${Date.now()-rot.start}ms"></div></div>` : '';
+  if (holding()) sub = 'En attente de la fin des matchs';
   return `<div class="tv m-auto flex flex-col gap-[1.8vmin] p-[3vmin]" style="width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)">
     <header class="flex items-center gap-[2vmin] shrink-0">
       <h1 class="text-[3.2vmin] font-bold truncate">${title}</h1>
@@ -632,15 +670,29 @@ function tv(){
     ${bar}</div>`;
 }
 
-/* ========== Animations cinématiques : couches hors de #app, jamais bloquantes ==========
-   Un nouveau moment remplace le précédent ; un re-rendu ne le coupe pas. */
-const layer = id => { const d = document.createElement('div'); d.id = id; document.body.appendChild(d); return d; };
-const fxBox = layer('fx'), winBox = layer('win');
+/* ========== Animations confinées à la carte d'un match ==========
+   Chaque calque vit hors de #app (un re-rendu ne le coupe pas) et se cale sur [data-card]. */
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let fxTimer, winTimer, raf;
-function clearFx(){ clearTimeout(fxTimer); clearTimeout(winTimer); cancelAnimationFrame(raf); fxBox.innerHTML = winBox.innerHTML = ''; app.classList.remove('quake'); }
+const boxes = {}, lastPick = {};
+const pick = (kind,n) => { let v; do v = Math.floor(Math.random()*n); while (v===lastPick[kind]); return lastPick[kind] = v; };
+function clearFx(id){
+  for (const k of id ? [id] : Object.keys(boxes)){
+    const b = boxes[k]; if (!b) continue;
+    clearTimeout(b.timer); cancelAnimationFrame(b.raf); b.el.remove(); delete boxes[k];
+  }
+}
+function place(){
+  for (const [id,{el}] of Object.entries(boxes)){
+    const card = document.querySelector(`[data-card="${id}"]`);
+    el.style.visibility = card ? 'visible':'hidden';
+    if (!card) continue;
+    const r = card.getBoundingClientRect();
+    Object.assign(el.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
+  }
+}
+addEventListener('resize', place);
 
-/* ----- Sons synchronisés ----- */
+/* ----- Sons ----- */
 function tone(f,t,dur,vol=.25,f2=f,type='triangle'){
   const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime+t;
   o.type = type; o.frequency.setValueAtTime(f,at); o.frequency.exponentialRampToValueAtTime(f2,at+dur);
@@ -650,96 +702,110 @@ function tone(f,t,dur,vol=.25,f2=f,type='triangle'){
 function whoosh(t,dur=.3,vol=.25){
   const b = audio.createBuffer(1, audio.sampleRate*dur, audio.sampleRate), d = b.getChannelData(0);
   for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.sin(Math.PI*i/d.length);
-  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), at = audio.currentTime+t;
-  s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(400,at); f.frequency.exponentialRampToValueAtTime(2500,at+dur);
-  g.gain.value = vol; s.connect(f).connect(g).connect(audio.destination); s.start(at);
+  const s = audio.createBufferSource(), g = audio.createGain();
+  s.buffer = b; g.gain.value = vol; s.connect(g).connect(audio.destination); s.start(audio.currentTime+t);
 }
 function cue(k){
   if (muted || !audio) return;
   const chord = t => [660,880,1109,1320].forEach((f,i) => tone(f,t+i*.07,.8,.16));
-  if (k==='hat' || k==='perfect'){ whoosh(0); tone(2400,.25,.2,.2); chord(.28); }
-  if (k==='radar'){ tone(300,0,.5,.2,1200,'sine'); tone(1760,.55,.5,.25); }
+  if (k==='shut'){ whoosh(0); tone(2400,.25,.2,.2); chord(.28); }
   if (k==='miss'){ [0,.22,.44].forEach(t => whoosh(t)); tone(220,.9,.6,.12,90,'sawtooth'); }
-  if (k==='mp'){ tone(440,0,.25); tone(440,.3,.25); }
   if (k==='win'){ chord(0); chord(.5); [.3,.9,1.6,2.4].forEach(t => whoosh(t,.25,.12)); }
 }
 
-/* ----- Détection du moment fort (côté Admin, transmis dans M.ev.fx) ----- */
+/* ----- Moment fort (calculé côté Admin, transmis dans M.ev.fx) ----- */
 function moment(turn,p,target,before){
-  if (target<0) turn.x++; else if (p.m[target]>before) turn.h++;
-  const shut = target>=0 && before<3 && p.m[target]===3, volley = shut && turn.from[target]===0;
-  const k = shut && (target===8 || (volley && target>=6)) ? 'radar' : volley ? 'hat' : turn.h===3 ? 'perfect' : turn.x===3 ? 'miss' : null;
-  const mp = shut && closed(p)===T.length-1;
-  return closed(p)<T.length && (k || mp) ? {k, mp, t:target, name:p.name} : null;
+  if (target<0) turn.x++;
+  const volley = target>=0 && before<3 && p.m[target]===3 && turn.from[target]===0;
+  const k = volley ? 'shut' : turn.x===3 ? 'miss' : null;
+  return k && closed(p)<T.length ? {k, t:target, name:p.name} : null;
 }
 function dispatch(M){
   const {t,fx} = M.ev;
-  if (t==='win') return showWin(M);
-  if (!t) return clearFx();   // annulation ou nouvelle partie
-  if (fx) playFx(fx); else sound(t);
+  if (t==='win'){
+    if (role==='tv' && S.mode==='tour') showWinner(M.id);
+    return playFx(M,'win');
+  }
+  if (!t) return clearFx(M.id);
+  if (fx) playFx(M,fx.k,fx); else sound(t);
 }
 
-const bits = (n,cls='p') => Array.from({length:n}, (_,i) => { const a = i*2.4, r = 18+(i*13)%30;
-  return `<i class="${cls}" style="--x:${(Math.cos(a)*r).toFixed(1)}vmin;--y:${(Math.sin(a)*r).toFixed(1)}vmin;animation-delay:${.2+(i%5)*.03}s"></i>`; }).join('');
+/* ----- Briques graphiques (tailles en cqmin = relatives à la carte) ----- */
+const many = (n,fn) => Array.from({length:n}, (_,i) => fn(i)).join('');
+const burst = (n,y=0) => many(n,i => { const a = i*2.4, r = 22+(i*13)%28;
+  return `<i class="p" style="--x:${(Math.cos(a)*r).toFixed(1)}cqmin;--y:${(Math.sin(a)*r-y).toFixed(1)}cqmin;top:${y?90:50}%;animation-delay:${.15+(i%6)*.05}s"></i>`; });
+const waves = () => many(3,i => `<i class="wave" style="animation-delay:${i*.18}s"></i>`);
 const dart = '<path d="M0 0h70M70 0l16-10h14L90 0l10 10H86z"/>';
+const flight = (ys,dly) => `<svg viewBox="0 0 400 200" class="w-full" fill="none" stroke="#e2e8f0" stroke-width="4">
+  ${ys.map((y,i) => `<g class="fly" style="animation-delay:${i*dly}s"><g transform="translate(0 ${y}) scale(-1 1)">${dart}</g></g>`).join('')}</svg>`;
 const emblem = `<svg viewBox="-110 -110 220 220" class="pop3" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linejoin="round"><circle r="72"/><circle r="44" stroke="#fff"/><circle r="14" fill="#2563eb"/>
   <g stroke="#fff" stroke-width="5">${[-150,-90,-30].map(a => `<g transform="rotate(${a})">${dart}</g>`).join('')}</g></svg>`;
 
-function playFx(fx){
-  cue(fx.k || 'mp');
-  if (calm) return;
-  clearTimeout(fxTimer); app.classList.remove('quake'); fxBox.innerHTML = '';
-  const who = `<small>${esc(fx.name)}</small>`;
-  let h = '';
-  if (fx.k==='hat' || fx.k==='perfect')
-    h = `<div class="scene"><i class="rays"></i><i class="wave"></i>${bits(28)}${emblem}<h2>${fx.k==='hat'?'CIBLE FERMÉE !':'SÉRIE PARFAITE'}${who}</h2></div>`;
-  if (fx.k==='radar')
-    h = `<div class="scene">${[0,.18,.36].map(d => `<i class="wave" style="animation-delay:${d}s"></i>`).join('')}
-      <div class="lock">${esc(LABEL[fx.t])}<i class="shine"></i></div><h2>VERROUILLÉ${who}</h2></div>`;
-  if (fx.k==='miss'){
-    h = `<div class="scene dim"><svg viewBox="0 0 400 200" class="w-[80vmin]" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round">
-      <g stroke="#38bdf8"><circle cx="200" cy="100" r="50"/><circle cx="200" cy="100" r="22"/></g>
-      ${[25,100,175].map((y,i) => `<g class="fly" style="animation-delay:${i*.22}s"><g transform="translate(0 ${y}) scale(-1 1)">${dart}</g><path d="M-130 ${y}h-60" opacity=".4"/></g>`).join('')}</svg>
-      <div class="stamp">0/3</div><h2>DANS LE VENT${who}</h2></div>`;
-    void app.offsetWidth; app.classList.add('quake');   // relance la secousse
+/* Au moins 3 variantes par événement */
+const SHUT = [
+  l => `<i class="rays"></i><i class="wave"></i>${burst(20)}${emblem}<h2>CIBLE FERMÉE !</h2>`,
+  l => `${many(20,i => `<i class="streak" style="--a:${i*18}deg;animation-delay:${(i%4)*.06}s"></i>`)}<div class="lock">${l}</div><h2>EXPLOSION !</h2>`,
+  l => `${waves()}<div class="lock">${l}<i class="shine"></i></div><h2>VERROUILLÉ</h2>`,
+  l => `<i class="wave"></i><div class="badge"><b>ONE-TURN CLOSE</b><span>${l}</span><i class="shine"></i></div>`
+];
+const stamp = cls => `<div class="${cls}">0/3</div>`;
+const MISS = [
+  () => `${flight([25,100,175],.22)}${stamp('stamp')}<h2>DANS LE VENT</h2>`,
+  () => `${flight([100,100,100],.16)}<h2>TOUT TRAVERSÉ</h2>`,
+  () => `${many(7,i => `<i class="gust" style="top:${12+i*12}%;animation-delay:${(i%3)*.2}s"></i>`)}${stamp('stamp bounce')}<h2>COUP DE VENT</h2>`
+];
+const WIN = [
+  () => '<canvas></canvas>',
+  () => many(36,i => `<i class="rain" style="left:${(i*37)%100}%;animation-delay:${(i%12)*.17}s;background:${i%3?'#38bdf8':'#fff'}"></i>`),
+  () => `${waves()}${burst(30,45)}`
+];
+
+function playFx(M,kind,fx){
+  cue(kind);
+  clearFx(M.id);
+  if (calm && kind!=='win') return;
+  const el = document.createElement('div'); el.className = 'mfx';
+  const b = boxes[M.id] = {el};
+  if (kind==='win'){
+    const v = pick('win',WIN.length), w = M.players[M.winner];   // absent en cas d'égalité
+    const final = S.mode==='tour' && M.id===`m${S.tour.rounds.length-1}_0`;
+    el.innerHTML = `<div class="scene long">${w ? WIN[v]() : ''}<div class="winbox">
+      <svg viewBox="0 0 48 48" class="trophy" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M15 8h18v10a9 9 0 0 1-18 0V8M15 12H8c0 7 3 10 8 10M33 12h7c0 7-3 10-8 10M24 27v8M16 40h16M19 40v-5h10v5"/></svg>
+      <small>${final ? 'Champion du tournoi' : 'Vainqueur'}</small><div class="name ${v?'halo':''}">${w ? esc(w.name) : 'Égalité'}</div>
+      <small>${M.players.map(p => `${esc(p.name)} ${closed(p)}/${T.length}`).join(' · ')}</small></div></div>`;
+  } else {
+    const list = kind==='shut' ? SHUT : MISS;
+    el.innerHTML = `<div class="scene">${list[pick(kind,list.length)](esc(LABEL[fx.t]??''))}<em>${esc(fx.name)}</em></div>`;
   }
-  if (fx.mp) h += `<div class="mpbar">BALLE DE MATCH : ${esc(fx.name)}</div>`;
-  fxBox.innerHTML = h;
-  fxTimer = setTimeout(() => { fxBox.innerHTML = ''; app.classList.remove('quake'); }, 2600);
+  document.body.appendChild(el);
+  place();
+  // Différé : la secousse s'applique à la carte issue du rendu en cours
+  if (kind==='miss') setTimeout(() => document.querySelector(`[data-card="${M.id}"]`)?.classList.add('quake'));
+  const cv = el.querySelector('canvas');
+  if (cv && !calm) fireworks(cv,b);
+  b.timer = setTimeout(() => { clearFx(M.id); if (kind==='win' && role==='tv') render(); }, kind==='win' ? 7000 : 2600);
 }
 
-/* ----- Victoire : feu d'artifice Canvas derrière la carte ----- */
-function fireworks(cv){
-  const c = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight, parts = [];
-  const start = performance.now(); let burst = 0, last = start;
+/* Feu d'artifice Canvas limité à la carte */
+function fireworks(cv,b){
+  const c = cv.getContext('2d'), parts = [], start = performance.now(); let n = 0;
   const frame = now => {
-    const dt = Math.min((now-last)/16.7, 3); last = now; c.clearRect(0,0,W,H);
-    if (now-start > burst*550 && burst<9){
-      const x = W*(.12+(burst*.37)%.76), y = H*(.18+(burst*.23)%.4); burst++;
-      for (let i=0;i<44;i++){ const a = Math.random()*6.28, v = (2+Math.random()*5)*H/900;
-        parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,s:(4+Math.random()*6)*H/900,col:['#38bdf8','#fff','#3b82f6'][i%3]}); }
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width!==W || cv.height!==H){ cv.width = W; cv.height = H; }
+    c.clearRect(0,0,W,H);
+    if (W && n<8 && now-start>n*600){
+      const x = W*(.15+(n*.37)%.7), y = H*(.2+(n*.23)%.4); n++;
+      for (let i=0;i<30;i++){ const a = Math.random()*6.28, v = (1+Math.random()*3)*H/500;
+        parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:['#38bdf8','#fff','#3b82f6'][i%3]}); }
     }
     for (let i=parts.length-1;i>=0;i--){
-      const p = parts[i]; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += .07*dt; p.life -= .011*dt;
+      const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .04; p.life -= .012;
       if (p.life<=0){ parts.splice(i,1); continue; }
-      c.globalAlpha = p.life; c.fillStyle = p.col; c.fillRect(p.x,p.y,p.s,p.s*(i%2?1:.45));
+      c.globalAlpha = p.life; c.fillStyle = p.col; c.fillRect(p.x,p.y,H/90,H/90);
     }
-    if (now-start<6500) raf = requestAnimationFrame(frame);
+    b.raf = requestAnimationFrame(frame);
   };
-  raf = requestAnimationFrame(frame);
-}
-function showWin(M){
-  clearFx(); cue('win');
-  const w = M.players[M.winner];   // absent en cas d'égalité
-  const final = S.mode==='tour' && M.id===`m${S.tour.rounds.length-1}_0`;
-  const label = S.mode==='tour' ? (final ? 'Champion du tournoi' : title(M.id)) : 'Fin du match';
-  winBox.innerHTML = `<canvas class="absolute inset-0 w-full h-full"></canvas><div class="card3">
-    <svg viewBox="0 0 48 48" class="trophy" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M15 8h18v10a9 9 0 0 1-18 0V8M15 12H8c0 7 3 10 8 10M33 12h7c0 7-3 10-8 10M24 27v8M16 40h16M19 40v-5h10v5"/></svg>
-    <div class="text-[1.6vmin] uppercase tracking-widest text-slate-400">${label}</div>
-    <div class="text-[4vmin] font-extrabold truncate">${w ? esc(w.name) : 'Égalité'}</div>
-    <div class="mt-[1vmin] flex justify-center gap-[2.5vmin] text-[1.8vmin] text-slate-400">${M.players.map(p => `<span class="truncate">${esc(p.name)} <b class="text-slate-100">${closed(p)}/${T.length}</b></span>`).join('')}</div></div>`;
-  if (!calm && w) fireworks(winBox.querySelector('canvas'));
-  winTimer = setTimeout(clearFx, 7000);
+  b.raf = requestAnimationFrame(frame);
 }
 
 const param = new URLSearchParams(location.search).get('session');
