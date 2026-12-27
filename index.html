@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cricket Fléchettes</title>
+<title>Dartlive — Cricket</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -166,6 +166,14 @@ const firebaseConfig = {
 };
 /* ============================================================ */
 
+/* Reprise des données enregistrées sous l'ancien nom (copie puis suppression) */
+for (const k of ['admin','local','hist','muted','record9']){
+  try {
+    const old = localStorage.getItem('cricket_'+k);
+    if (old!==null && localStorage.getItem('dartlive_'+k)===null) localStorage.setItem('dartlive_'+k, old);
+    localStorage.removeItem('cricket_'+k);
+  } catch {}
+}
 const T = [20,19,18,17,16,15,'D','T','Bull'];        // cibles à fermer
 const LABEL = [20,19,18,17,16,15,'Double','Triple','Bull'];
 const $ = id => document.getElementById(id);
@@ -175,7 +183,7 @@ const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { r
 const put = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 let S, role, code = null, ref = null, hist = {}, sel = null, mult = 1, prev = {}, lastEv = null;
-let muted = !!get('cricket_muted'), audio;
+let muted = !!get('dartlive_muted'), audio;
 
 const fresh = () => ({mode:null, view:'match', tv:'m0', base:15, tour:null, matches:{}});
 
@@ -192,7 +200,7 @@ function sound(type){
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.26);
   });
 }
-function toggleMute(){ muted = !muted; put('cricket_muted',muted); unlock(); render(); }
+function toggleMute(){ muted = !muted; put('dartlive_muted',muted); unlock(); render(); }
 
 let tvReady = false;   // le 1er appui sur la TV active le son sans le couper
 function tvSound(){ if (!tvReady){ tvReady = true; muted = false; unlock(); sound('click'); render(); } else toggleMute(); }
@@ -217,7 +225,7 @@ async function createSession(){
     while ((await db.ref('sessions/'+c).once('value')).exists() && ++tries < 30);
     S = fresh(); hist = {}; sel = null; code = c; ref = db.ref('sessions/'+c); role = 'admin';
     await ref.set({owner:user.uid, status:'open', state:JSON.stringify(S)});
-    put('cricket_admin',c); put('cricket_hist',{}); render();
+    put('dartlive_admin',c); put('dartlive_hist',{}); render();
   } catch(e){ alert(e.message); }
 }
 const firstOpen = () => Object.keys(S.matches).find(k => S.matches[k].winner===null) || Object.keys(S.matches)[0] || null;
@@ -225,10 +233,10 @@ async function resumeSession(){
   try {
     const db = await connect();
     await firebase.auth().signInAnonymously();
-    code = get('cricket_admin'); ref = db.ref('sessions/'+code);
+    code = get('dartlive_admin'); ref = db.ref('sessions/'+code);
     const v = (await ref.once('value')).val();
-    if (!v || v.status==='closed'){ put('cricket_admin',null); code = ref = null; home(); throw new Error('Cette session est terminée.'); }
-    S = load(v); hist = get('cricket_hist')||{}; sel = firstOpen(); role = 'admin'; render();
+    if (!v || v.status==='closed'){ put('dartlive_admin',null); code = ref = null; home(); throw new Error('Cette session est terminée.'); }
+    S = load(v); hist = get('dartlive_hist')||{}; sel = firstOpen(); role = 'admin'; render();
   } catch(e){ alert(e.message); }
 }
 async function watch(c){
@@ -260,7 +268,7 @@ function goHome(){
 }
 function ended(title){
   goHome();
-  app.innerHTML = `<div class="m-auto text-center flex flex-col gap-6 p-4"><h1 class="text-[9vmin] font-extrabold">${title}</h1>
+  app.innerHTML = `<div class="m-auto text-center flex flex-col gap-6 p-4"><div class="text-[5vmin] font-extrabold">Dart<span class="text-[#38bdf8]">live</span></div><h1 class="text-[7vmin] font-extrabold">${title}</h1>
     <button class="b go" onclick="goHome()">Rejoindre une nouvelle session</button></div>`;
 }
 /* status "closed" pour prévenir la TV, puis suppression du nœud 10 s plus tard */
@@ -269,14 +277,14 @@ function closeSession(){
   if (ref){
     const r = ref;
     r.child('status').set('closed').then(() => setTimeout(() => r.remove(), 10000)).catch(e => alert('Fermeture impossible : '+e.message));
-    put('cricket_admin',null);
-  } else put('cricket_local',null);
-  put('cricket_hist',null); goHome();
+    put('dartlive_admin',null);
+  } else put('dartlive_local',null);
+  put('dartlive_hist',null); goHome();
 }
 /* N'écrit que l'état général et le match modifié */
 function save(id){
-  put('cricket_hist',hist);
-  if (!ref) return put('cricket_local',S);
+  put('dartlive_hist',hist);
+  if (!ref) return put('dartlive_local',S);
   const {matches, ...meta} = S, u = {state:JSON.stringify(meta)};
   if (id && matches[id]) u['matches/'+id] = JSON.stringify(matches[id]);
   ref.update(u).catch(e => alert('Synchro impossible : '+e.message));
@@ -347,8 +355,8 @@ function win(M,w){   // w = index du joueur, -1 = égalité
     if (M.id==='p') m.w = who; else advance(...pos(M.id), who);
   }
   if (S.mode==='solo'){
-    const best = get('cricket_record9'), d = M.players[0].d;
-    if (!best || d<best.d){ M.record = {old:best}; put('cricket_record9',{d}); }
+    const best = get('dartlive_record9'), d = M.players[0].d;
+    if (!best || d<best.d){ M.record = {old:best}; put('dartlive_record9',{d}); }
   }
 }
 function endTurn(M){
@@ -416,7 +424,7 @@ function undo(){
     }
     node(sel).w = null;
   }
-  if (M.record) put('cricket_record9', M.record.old);
+  if (M.record) put('dartlive_record9', M.record.old);
   M = S.matches[sel] = JSON.parse(hist[sel].pop());
   M.ev = {id:Date.now(), t:''}; mult = 1; clearFx(sel); save(sel); render();
 }
@@ -473,7 +481,7 @@ function board(M,tv){
   const rows = T.map((t,i) => `<div class="row relative card rounded-lg min-h-0 grid ${cols} grid-rows-[100%] gap-x-2 items-center">
     ${P.some((_,j) => justClosed(M,j,i))?'<span class="sweep"></span>':''}
     ${solo ? label(i)+cell(0,i) : cell(0,i)+label(i)+cell(1,i)}</div>`).join('');
-  const best = solo && !tv && get('cricket_record9');
+  const best = solo && !tv && get('dartlive_record9');
   const html = `<div class="grid ${cols} gap-x-2">${solo ? mid+head(P[0],0) : head(P[0],0)+mid+head(P[1],1)}</div>
     ${M.winner===null ? '' : `<div class="on rounded-xl text-center py-1 font-bold">${tv && !solo && M.winner>=0 ? 'Vainqueur : '+esc(P[M.winner].name) : result(M)}${M.record?' (record)':''}</div>`}
     ${best ? `<div class="text-center text-xs opacity-60">Record : ${best.d} fléchettes</div>`:''}
@@ -561,10 +569,10 @@ function render(){
     new QRCode($('qr'), {text:location.origin+location.pathname+'?session='+code, width:140, height:140});
 }
 function home(){
-  const old = get('cricket_admin'), loc = get('cricket_local');
+  const old = get('dartlive_admin'), loc = get('dartlive_local');
   app.innerHTML = `<div class="m-auto w-full max-w-sm px-5 py-8 flex flex-col gap-9 overflow-auto">
-    <header class="text-center"><h1 class="text-4xl font-extrabold tracking-tight">Cricket <span class="font-light text-[#38bdf8]">Fléchettes</span></h1>
-      <p class="mt-2 text-sm text-slate-400">Saisie sur le téléphone, score en direct sur la TV</p></header>
+    <header class="text-center"><h1 class="text-4xl font-extrabold tracking-tight">Dart<span class="text-[#38bdf8]">live</span></h1>
+      <p class="mt-2 text-sm text-slate-400">Cricket : saisie sur le téléphone, score en direct sur la TV</p></header>
     <div class="flex flex-col gap-2">
       <button class="b go !py-4" onclick="createSession()">Créer une session (téléphone)</button>
       ${old ? `<button class="b" onclick="resumeSession()">Reprendre la session ${esc(old)}</button>`:''}</div>
@@ -578,7 +586,7 @@ function home(){
       ${loc?.matches && loc.mode ? '<button class="b !bg-transparent text-[#38bdf8]" onclick="local(true)">Reprendre la partie locale</button>':''}</div></div>`;
 }
 function local(resume){
-  role = 'admin'; S = resume ? get('cricket_local') : fresh(); hist = resume ? get('cricket_hist')||{} : {}; sel = firstOpen(); render();
+  role = 'admin'; S = resume ? get('dartlive_local') : fresh(); hist = resume ? get('dartlive_hist')||{} : {}; sel = firstOpen(); render();
 }
 const qrBlock = () => code ? `<div class="text-center text-2xl">Code de la TV : <b class="text-4xl">${code}</b><div id="qr" class="mx-auto mt-2 w-fit bg-white p-2"></div></div>` : '';
 function setup(){
@@ -594,7 +602,7 @@ function setup(){
 function newGame(){
   if (!confirm('Abandonner tous les matchs en cours ?')) return;
   S = fresh(); hist = {}; sel = null;
-  if (ref) ref.update({state:JSON.stringify(S), matches:null}); else put('cricket_local',S);
+  if (ref) ref.update({state:JSON.stringify(S), matches:null}); else put('dartlive_local',S);
   render();
 }
 /* Barre des matchs : toucher une carte change la saisie sans toucher aux autres matchs */
@@ -623,7 +631,7 @@ function admin(){
   return `<div class="flex-1 min-h-0 flex flex-col gap-2 p-3 w-full max-w-md mx-auto" style="padding-bottom:max(.75rem,env(safe-area-inset-bottom))">
     <div class="flex gap-1 items-center">
       ${tool('⌂','goHome()')}
-      <span class="flex-1 text-center text-sm opacity-60">${code?'Code '+code:'Hors ligne'}</span>
+      <span class="flex-1 text-center text-sm opacity-60"><b class="text-slate-100">Dartlive</b> · ${code?'Code '+code:'Hors ligne'}</span>
       ${tool(muted?'Muet':'Son','toggleMute()')}${tool('Nouvelle','newGame()')}${tool('Terminer','closeSession()','!text-[#fca5a5]')}</div>
     ${tour ? matchBar() : ''}
     ${tour && code ? tvControls() : ''}
@@ -662,6 +670,7 @@ function tv(){
   if (holding()) sub = 'En attente de la fin des matchs';
   return `<div class="tv m-auto flex flex-col gap-[1.8vmin] p-[3vmin]" style="width:min(100vw,177.78dvh);height:min(100dvh,56.25vw)">
     <header class="flex items-center gap-[2vmin] shrink-0">
+      <b class="text-[2.6vmin] font-extrabold whitespace-nowrap">Dart<span class="text-[#38bdf8]">live</span></b>
       <h1 class="text-[3.2vmin] font-bold truncate">${title}</h1>
       <span class="text-[2.2vmin] text-slate-400 truncate flex-1">${sub}</span>
       <span class="pill"><span class="text-slate-400">Code</span><b class="tracking-widest">${code}</b></span>
